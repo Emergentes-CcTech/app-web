@@ -6,7 +6,8 @@ import { IamApi } from '../../../iam/infrastructure/iam-api.js';
 import { useIamStore } from '../../../iam/application/iam.store.js';
 import { isValidPassword, doPasswordsMatch, isNewPasswordDifferent } from '../../../shared/presentation/validators.js';
 
-const { t } = useI18n();
+// PrimeVue copia su texto de ayuda al montar el campo: se vuelve a montar al cambiar de idioma
+const { t, locale } = useI18n();
 const toast = useToast();
 const api = new IamApi();
 const iam = useIamStore();
@@ -41,9 +42,9 @@ onMounted(loadSessions);
 <template>
   <section class="security-section">
     <h3 class="card-title">{{ t('profile.security.title') }}</h3>
-    <div class="field"><label>{{ t('profile.security.current') }}</label><pv-password v-model="form.current" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
-    <div class="field"><label>{{ t('profile.security.new') }}</label><pv-password v-model="form.next" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
-    <div class="field"><label>{{ t('profile.security.confirm') }}</label><pv-password v-model="form.confirm" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
+    <div class="field"><label>{{ t('profile.security.current') }}</label><pv-password :key="`current-${locale}`" v-model="form.current" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
+    <div class="field"><label>{{ t('profile.security.new') }}</label><pv-password :key="`new-${locale}`" v-model="form.next" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
+    <div class="field"><label>{{ t('profile.security.confirm') }}</label><pv-password :key="`confirm-${locale}`" v-model="form.confirm" :feedback="false" toggleMask class="w-full" inputClass="w-full" /></div>
     <pv-message v-if="error" severity="error" :closable="false">{{ error }}</pv-message>
     <pv-button :label="t('profile.security.changePassword')" icon="pi pi-lock" size="small" @click="changePassword" />
 
