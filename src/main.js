@@ -6,6 +6,7 @@ import 'primeflex/primeflex.css';
 import 'primeicons/primeicons.css';
 import PrimeVue from 'primevue/config';
 import { iobuildPreset } from './shared/presentation/theme.js';
+import { syncPrimeVueLocale } from './shared/presentation/primevue-locale.js';
 import {
     Button,
     Card,
@@ -23,7 +24,8 @@ import {
 import router from "./router.js";
 import pinia from "./pinia.js";
 
-createApp(App)
+const app = createApp(App);
+app
     .use(i18n)
     .use(PrimeVue, { 
         theme: { 
@@ -79,5 +81,8 @@ createApp(App)
     .component('pv-toolbar', Toolbar)
     .component('pv-tooltip', Tooltip)
     .use(router)
-    .use(pinia)
-    .mount('#app')
+    .use(pinia);
+
+// Los textos propios de PrimeVue siguen el idioma elegido en la app
+syncPrimeVueLocale(app, i18n);
+app.mount('#app');
