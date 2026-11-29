@@ -72,3 +72,10 @@ Ver `.env.example`. Tras cambiar `.env` reinicia `npm run dev`.
 - El condominio guarda `totalUnits` (departamentos, 1 a 80) y `commonAreas` (`[{ id, name, type }]`).
 - El dueño de departamento lee `/units?residentUserId=`, `/condominiums/{id}`, `/devices?condominiumId=` y `/readings` de su condominio para Analytics.
 - Un medidor mide un área común cuando `measurementPoint` del dispositivo es igual al `type` del área.
+
+## Apps móviles
+
+Las apps del propietario viven en sus propias repos y usan el mismo backend (`/api/v1/mobile/resident`):
+
+- iOS (SwiftUI): https://github.com/Emergentes-CcTech/app-ios
+- Android (Kotlin + Jetpack Compose): https://github.com/Emergentes-CcTech/app-mobile
