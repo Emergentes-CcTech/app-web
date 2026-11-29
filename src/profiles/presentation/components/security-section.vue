@@ -25,8 +25,12 @@ async function changePassword() {
     await api.changePassword(iam.currentUser.id, { currentPassword: form.value.current, newPassword: form.value.next });
     form.value = { current: '', next: '', confirm: '' };
     toast.add({ severity: 'success', summary: t('common.success'), detail: t('profile.security.passwordChanged'), life: 2500 });
-  } catch (_) {
-    error.value = t('profile.security.passwordError');
+  } catch (e) {
+    const code = e?.response?.data?.code;
+    error.value = code === 'wrong_current_password' ? t('profile.security.currentWrong')
+      : code === 'same_as_current' ? t('profile.security.sameAsCurrent')
+      : code === 'weak_password' ? t('iam.validation.passwordMinLength')
+      : t('profile.security.passwordError');
   }
 }
 

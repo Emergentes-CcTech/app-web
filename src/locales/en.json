@@ -42,7 +42,8 @@
       "passwordError": "Could not change the password.",
       "sessions": "Active sessions",
       "noSessions": "No sessions to show.",
-      "closeSession": "Sign out"
+      "closeSession": "Sign out",
+      "currentWrong": "The current password is incorrect."
     }
   },
   "subscriptions": {

@@ -28,6 +28,26 @@ public sealed class IamService(
     public async Task RegisterAsync(RegisterUser request, CancellationToken cancellationToken = default) =>
         await registrationWorkflow.ExecuteAsync(request, cancellationToken);
 
+    public enum PasswordChangeResult { Changed, UserNotFound, WrongCurrentPassword, WeakPassword, SameAsCurrent }
+
+    // Misma regla que el formulario: mínimo 8 caracteres con mayúscula, minúscula, número y carácter especial
+    private static readonly System.Text.RegularExpressions.Regex StrongPassword =
+        new(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    // Cambia la contraseña solo si la actual es correcta; la nueva se guarda con el mismo hash (BCrypt) del registro
+    public async Task<PasswordChangeResult> ChangePasswordAsync(int userId, string? currentPassword, string? newPassword, CancellationToken cancellationToken = default)
+    {
+        var user = await dbContext.IamUsers.SingleOrDefaultAsync(item => item.Id == userId, cancellationToken);
+        if (user is null) return PasswordChangeResult.UserNotFound;
+        if (string.IsNullOrEmpty(currentPassword) || !passwordHasher.Verify(currentPassword, user.PasswordHash)) return PasswordChangeResult.WrongCurrentPassword;
+        if (string.IsNullOrEmpty(newPassword) || !StrongPassword.IsMatch(newPassword)) return PasswordChangeResult.WeakPassword;
+        if (newPassword == currentPassword) return PasswordChangeResult.SameAsCurrent;
+
+        user.PasswordHash = passwordHasher.Hash(newPassword);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return PasswordChangeResult.Changed;
+    }
+
     // Inicia sesión validando credenciales y vinculando el contexto de condominio
     public async Task<AuthenticatedUser> SignInAsync(SignIn request, CancellationToken cancellationToken = default)
     {
