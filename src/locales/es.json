@@ -42,7 +42,8 @@
       "passwordError": "No se pudo cambiar la contraseña.",
       "sessions": "Sesiones activas",
       "noSessions": "Sin sesiones para mostrar.",
-      "closeSession": "Cerrar sesión"
+      "closeSession": "Cerrar sesión",
+      "currentWrong": "La contraseña actual no es correcta."
     }
   },
   "subscriptions": {
