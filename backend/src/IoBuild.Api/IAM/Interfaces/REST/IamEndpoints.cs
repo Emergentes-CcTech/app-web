@@ -13,6 +13,8 @@ namespace IoBuild.Api.IAM.Interfaces.REST;
 /// </summary>
 public static class IamEndpoints
 {
+    public sealed record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
+
     // Valida si el usuario posee el rol esperado soportando equivalencias entre roles
     private static bool HasRole(ClaimsPrincipal user, string role)
     {
@@ -187,6 +189,22 @@ public static class IamEndpoints
                 return Results.Forbid();
             }
             return Results.Ok(await db.IamUsers.OrderBy(item => item.Id).Select(item => new { item.Id, item.Email, item.Role }).ToListAsync(ct));
+        }).RequireAuthorization();
+
+        // Cambia la contraseña del propio usuario (Seguridad de la cuenta): exige la contraseña actual
+        group.MapPatch("/users/{id:int}/password", async (int id, ChangePasswordRequest request, ClaimsPrincipal user, IamService iam, CancellationToken ct) =>
+        {
+            var sid = user.FindFirst(ClaimTypes.Sid)?.Value ?? user.FindFirst("sid")?.Value;
+            if (!int.TryParse(sid, out var self) || self != id) return Results.Forbid();
+
+            return await iam.ChangePasswordAsync(id, request.CurrentPassword, request.NewPassword, ct) switch
+            {
+                IamService.PasswordChangeResult.Changed => Results.NoContent(),
+                IamService.PasswordChangeResult.UserNotFound => Results.NotFound(),
+                IamService.PasswordChangeResult.WrongCurrentPassword => Results.BadRequest(new { code = "wrong_current_password", error = "La contraseña actual no es correcta." }),
+                IamService.PasswordChangeResult.SameAsCurrent => Results.BadRequest(new { code = "same_as_current", error = "La nueva contraseña debe ser distinta de la actual." }),
+                _ => Results.BadRequest(new { code = "weak_password", error = "La nueva contraseña no cumple los requisitos." })
+            };
         }).RequireAuthorization();
 
         // Consulta las sesiones activas del usuario (evita 405 Method Not Allowed en perfil de seguridad)
